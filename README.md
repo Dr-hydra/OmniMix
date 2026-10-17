@@ -1,4 +1,4 @@
-# OmniMix
+﻿# OmniMix
 
 OmniMix 是一个面向 Windows 的桌面音乐与游戏集成工具，由 Dr.Hydra 长期维护。
 
@@ -71,8 +71,8 @@ RawNode 页面文案由对应模块决定，可能不随 GUI 语言变化。
 3. 安装对应游戏集成桥。
 4. 启动游戏前，建议先启动 OmniMix 前端，让前端刷新端口文件和实例绑定。
 
-Better Endfield 使用独立的注册式接入：在对应详情页选择或自动定位包含
-`BetterEndfield.exe`、`runtime/BetterEndfield.Host.dll` 和 `modules/` 的安装目录，
+Better Endfield / Better Endfield Next 使用独立的注册式接入：在对应详情页选择或自动定位包含
+`BetterEndfieldNext.exe`（或 `BetterEndfield.exe`）、`runtime/` 宿主 和 `modules/` 的安装目录，
 然后执行“注册”或“修复注册”。实时状态来自 Better Endfield 的 JSON CLI；登录、
 主界面和游戏内音乐替换范围仍在 Better Endfield 中设置。OmniMix 不会向该目录写入
 端口文件、Mod 或配置，解除注册也不会删除任何程序和用户文件。

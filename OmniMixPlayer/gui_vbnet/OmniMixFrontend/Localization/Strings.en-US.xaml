@@ -772,6 +772,7 @@
     <sys:String x:Key="Loc.Source.由">By</sys:String>
     <sys:String x:Key="Loc.Source.界面">Interface</sys:String>
     <sys:String x:Key="Loc.Source.目录已保存，但未找到 BetterEndfield.exe、runtime\BetterEndfield.Host.dll 或 modules。">Directory saved, but BetterEndfield.exe, runtime\BetterEndfield.Host.dll, or modules were not found.</sys:String>
+    <sys:String x:Key="Loc.Source.目录已保存，但未找到主程序（BetterEndfieldNext.exe / BetterEndfield.exe）、runtime 宿主或 modules。">Directory saved, but executable (BetterEndfieldNext.exe / BetterEndfield.exe), runtime host, or modules were not found.</sys:String>
     <sys:String x:Key="Loc.Source.目录已保存，但未通过游戏签名校验。">Directory saved, but failed game signature validation.</sys:String>
     <sys:String x:Key="Loc.Source.目录无效">Invalid Directory</sys:String>
     <sys:String x:Key="Loc.Source.目录有效">Valid Directory</sys:String>
@@ -859,11 +860,13 @@
     <sys:String x:Key="Loc.Source.连">Connect</sys:String>
     <sys:String x:Key="Loc.Source.退场转场">Transition Out</sys:String>
     <sys:String x:Key="Loc.Source.选择 Better Endfield 安装目录（包含 BetterEndfield.exe、runtime 和 modules）">Select Better Endfield installation directory (containing BetterEndfield.exe, runtime, and modules)</sys:String>
+    <sys:String x:Key="Loc.Source.选择 Better Endfield 安装目录（包含主程序、runtime 和 modules）">Select Better Endfield installation directory (containing executable, runtime, and modules)</sys:String>
     <sys:String x:Key="Loc.Source.选择 DJ 预混的音频输出实例。">Select audio output instance for DJ pre-mixing.</sys:String>
     <sys:String x:Key="Loc.Source.选择游戏目录">Select Game Directory</sys:String>
     <sys:String x:Key="Loc.Source.选择用于本地语音预混的 FH6 原版主持人。">Select FH6 original host for local voice mixing.</sys:String>
     <sys:String x:Key="Loc.Source.通">Pass</sys:String>
     <sys:String x:Key="Loc.Source.通过 BetterEndfield.exe 查询实时注册状态。">Query live registration status via BetterEndfield.exe.</sys:String>
+    <sys:String x:Key="Loc.Source.通过 Better Endfield 主程序查询实时注册状态。">Query live registration status via Better Endfield executable.</sys:String>
     <sys:String x:Key="Loc.Source.速">Speed</sys:String>
     <sys:String x:Key="Loc.Source.配置保存失败：">Failed to save settings: </sys:String>
     <sys:String x:Key="Loc.Source.重命名归档">Rename archive</sys:String>
@@ -934,6 +937,7 @@
     <sys:String x:Key="Loc.Source.游戏版本 {0}">Game Version {0}</sys:String>
     <sys:String x:Key="Loc.Source.游戏集成 - {0}">Game Integration - {0}</sys:String>
     <sys:String x:Key="Loc.Source.目录必须包含 BetterEndfield.exe、runtime 和 modules。">Directory must contain BetterEndfield.exe, runtime, and modules.</sys:String>
+    <sys:String x:Key="Loc.Source.目录必须包含主程序（BetterEndfieldNext.exe / BetterEndfield.exe）、runtime 和 modules。">Directory must contain executable (BetterEndfieldNext.exe / BetterEndfield.exe), runtime, and modules.</sys:String>
     <sys:String x:Key="Loc.Source.缓存大小统计失败：">Failed to calculate cache size: </sys:String>
     <sys:String x:Key="Loc.Source.自动定位">Auto Locate</sys:String>
     <sys:String x:Key="Loc.Source.音乐模块">Music Modules</sys:String>

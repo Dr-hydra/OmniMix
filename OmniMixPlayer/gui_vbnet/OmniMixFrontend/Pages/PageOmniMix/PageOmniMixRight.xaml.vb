@@ -3515,7 +3515,7 @@ Public Class PageOmniMixRight
 
         Using Dialog As New System.Windows.Forms.FolderBrowserDialog()
             Dialog.Description = If(IsBetterEndfield,
-                                    TrSource("选择 Better Endfield 安装目录（包含 BetterEndfield.exe、runtime 和 modules）"),
+                                    TrSource("选择 Better Endfield 安装目录（包含主程序、runtime 和 modules）"),
                                     TrSource("选择 ") & Game.Name & TrSource(" 的游戏根目录"))
             Dialog.ShowNewFolderButton = False
             Dim OldPath = OmniMixModDeploymentService.LoadGamePath(Game.Id)
@@ -3533,7 +3533,7 @@ Public Class PageOmniMixRight
                 Hint(If(IsBetterEndfield, "已保存 Better Endfield 安装目录。", "已保存游戏目录：" & Game.Name), HintType.Green)
             Else
                 Hint(If(IsBetterEndfield,
-                        TrSource("目录已保存，但未找到 BetterEndfield.exe、runtime\BetterEndfield.Host.dll 或 modules。"),
+                        TrSource("目录已保存，但未找到主程序（BetterEndfieldNext.exe / BetterEndfield.exe）、runtime 宿主或 modules。"),
                         TrSource("目录已保存，但未通过游戏签名校验。")), HintType.Red)
             End If
         End Using
@@ -4379,7 +4379,7 @@ Public Class PageOmniMixRight
             .Type = MyListItem.CheckType.Clickable
         })
 
-        AddGameDetailAction(PanModuleUi, TrSource("选择 Better Endfield 安装目录"), TrSource("目录必须包含 BetterEndfield.exe、runtime 和 modules。"), Logo.IconButtonOpen, "选择安装目录", Game.Id, AddressOf GamePathSelectButton_Click)
+        AddGameDetailAction(PanModuleUi, TrSource("选择 Better Endfield 安装目录"), TrSource("目录必须包含主程序（BetterEndfieldNext.exe / BetterEndfield.exe）、runtime 和 modules。"), Logo.IconButtonOpen, "选择安装目录", Game.Id, AddressOf GamePathSelectButton_Click)
         AddGameDetailAction(PanModuleUi, TrSource("自动定位"), TrSource("从常用安装位置和 Windows 卸载注册信息查找。"), Logo.IconButtonList, "自动定位", Game.Id, AddressOf BetterEndfieldAutoLocateButton_Click)
         If IsValidPath Then
             AddGameDetailAction(PanModuleUi, TrSource("打开安装目录"), InstallPath, Logo.IconButtonList, "打开安装目录", InstallPath, AddressOf GamePathOpenButton_Click)
@@ -4398,7 +4398,7 @@ Public Class PageOmniMixRight
         Dim CanRegister = IsValidPath AndAlso Not String.IsNullOrWhiteSpace(BackendPath)
         AddGameDetailAction(PanModuleUi, TrSource("注册"), TrSource("将当前后端绝对路径注册给 Better Endfield。"), Logo.IconButtonSave, "注册", Game.Id, AddressOf BetterEndfieldRegisterButton_Click, CanRegister)
         AddGameDetailAction(PanModuleUi, TrSource("修复注册"), TrSource("重新注册当前后端路径并保留 Better Endfield 客户端标识。"), Logo.IconButtonReset, "修复注册", Game.Id, AddressOf BetterEndfieldRegisterButton_Click, CanRegister)
-        AddGameDetailAction(PanModuleUi, TrSource("刷新状态"), TrSource("通过 BetterEndfield.exe 查询实时注册状态。"), Logo.IconButtonRefresh, "刷新状态", Game.Id, AddressOf BetterEndfieldRefreshButton_Click, IsValidPath)
+        AddGameDetailAction(PanModuleUi, TrSource("刷新状态"), TrSource("通过 Better Endfield 主程序查询实时注册状态。"), Logo.IconButtonRefresh, "刷新状态", Game.Id, AddressOf BetterEndfieldRefreshButton_Click, IsValidPath)
         AddGameDetailAction(PanModuleUi, TrSource("解除注册"), TrSource("仅清除 Better Endfield 保存的 OmniMix 注册信息。"), Logo.IconButtonDelete, "解除注册", Game.Id, AddressOf BetterEndfieldUnregisterButton_Click, IsValidPath AndAlso Status IsNot Nothing AndAlso Status.Registered, MyIconButton.Themes.Red)
 
         PanModuleUi.Children.Add(New MyListItem With {

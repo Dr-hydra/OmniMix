@@ -1,4 +1,4 @@
-Imports System.Diagnostics
+﻿Imports System.Diagnostics
 Imports Microsoft.Win32
 Imports Newtonsoft.Json.Linq
 
@@ -23,16 +23,26 @@ End Class
 Public Module OmniMixBetterEndfieldIntegrationService
 
     Public Const GameId As String = "better_endfield"
-    Private Const UiExeName As String = "BetterEndfield.exe"
+    Private ReadOnly ExeCandidates As String() = {"BetterEndfieldNext.exe", "BetterEndfield.exe"}
+    Private ReadOnly HostCandidates As String() = {"BetterEndfieldNext.Host.dll", "BetterEndfield.Host.dll"}
     Private ReadOnly CommandTimeout As TimeSpan = TimeSpan.FromSeconds(20)
+
+    Public Function GetInstalledExeName(InstallDirectory As String) As String
+        If Not String.IsNullOrWhiteSpace(InstallDirectory) Then
+            For Each Exe In ExeCandidates
+                If File.Exists(Path.Combine(InstallDirectory, Exe)) Then Return Exe
+            Next
+        End If
+        Return ExeCandidates(0)
+    End Function
 
     Public Function IsValidInstallDirectory(InstallDirectory As String) As Boolean
         If String.IsNullOrWhiteSpace(InstallDirectory) Then Return False
         Try
             Dim FullPath = Path.GetFullPath(InstallDirectory)
-            Return File.Exists(Path.Combine(FullPath, UiExeName)) AndAlso
-                   File.Exists(Path.Combine(FullPath, "runtime", "BetterEndfield.Host.dll")) AndAlso
-                   Directory.Exists(Path.Combine(FullPath, "modules"))
+            Dim HasExe = ExeCandidates.Any(Function(exe) File.Exists(Path.Combine(FullPath, exe)))
+            Dim HasHost = HostCandidates.Any(Function(host) File.Exists(Path.Combine(FullPath, "runtime", host)))
+            Return HasExe AndAlso HasHost AndAlso Directory.Exists(Path.Combine(FullPath, "modules"))
         Catch
             Return False
         End Try
@@ -41,8 +51,12 @@ Public Module OmniMixBetterEndfieldIntegrationService
     Public Function FindInstallDirectories() As List(Of String)
         Dim Candidates As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
 
+        AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Better Endfield Next"))
+        AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "BetterEndfield Next"))
         AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "BetterEndfield"))
+        AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Better Endfield Next"))
         AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "BetterEndfield"))
+        AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Better Endfield Next"))
         AddCandidate(Candidates, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "BetterEndfield"))
 
         For Each Hive In {RegistryHive.CurrentUser, RegistryHive.LocalMachine}
@@ -93,9 +107,10 @@ Public Module OmniMixBetterEndfieldIntegrationService
             Return Failure("invalid_installation", "所选目录不是有效的 Better Endfield 安装目录。")
         End If
 
+        Dim ExeName = GetInstalledExeName(InstallDirectory)
         Try
             Dim StartInfo As New ProcessStartInfo With {
-                .FileName = Path.Combine(Path.GetFullPath(InstallDirectory), UiExeName),
+                .FileName = Path.Combine(Path.GetFullPath(InstallDirectory), ExeName),
                 .WorkingDirectory = Path.GetFullPath(InstallDirectory),
                 .UseShellExecute = False,
                 .CreateNoWindow = True,
@@ -110,7 +125,7 @@ Public Module OmniMixBetterEndfieldIntegrationService
             Next
 
             Using CliProcess As New Process With {.StartInfo = StartInfo}
-                If Not CliProcess.Start() Then Return Failure("process_start_failed", "无法启动 BetterEndfield.exe。")
+                If Not CliProcess.Start() Then Return Failure("process_start_failed", $"无法启动 {ExeName}。")
                 Dim OutputTask = CliProcess.StandardOutput.ReadToEndAsync()
                 Dim ErrorTask = CliProcess.StandardError.ReadToEndAsync()
                 Using TimeoutSource As New CancellationTokenSource(CommandTimeout)

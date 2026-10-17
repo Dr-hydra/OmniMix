@@ -97,8 +97,8 @@ Public Module OmniMixModDeploymentService
             New OmniMixGameDeclaration With {
                 .Id = OmniMixBetterEndfieldIntegrationService.GameId,
                 .Name = "Better Endfield",
-                .ExeName = "BetterEndfield.exe",
-                .SignatureFiles = New List(Of String) From {"BetterEndfield.exe", "runtime\BetterEndfield.Host.dll", "modules"},
+                .ExeName = "BetterEndfieldNext.exe",
+                .SignatureFiles = New List(Of String) From {"modules"},
                 .SupportedFrameworks = New List(Of String),
                 .SupportedMods = New List(Of String),
                 .IntegrationKind = "registration_cli"
@@ -249,6 +249,11 @@ Public Module OmniMixModDeploymentService
 
         Try
             If Not Directory.Exists(GamePath) Then Return Layout
+            If String.Equals(Game.Id, OmniMixBetterEndfieldIntegrationService.GameId, StringComparison.OrdinalIgnoreCase) Then
+                Layout.IsValid = OmniMixBetterEndfieldIntegrationService.IsValidInstallDirectory(GamePath)
+                Return Layout
+            End If
+
             If String.Equals(Game.Id, "forza_horizon_6", StringComparison.OrdinalIgnoreCase) Then
                 Dim RootExePath = Path.Combine(GamePath, Game.ExeName)
                 Dim ContentDir = Path.Combine(GamePath, "Content")

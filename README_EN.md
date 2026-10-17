@@ -1,4 +1,4 @@
-# OmniMix
+﻿# OmniMix
 
 OmniMix is a Windows desktop music and game-integration tool maintained long-term by Dr.Hydra. The project includes the OmniMix backend, module system, native audio components, game integration bridges, and a VB.NET/WPF desktop frontend.
 
@@ -82,8 +82,8 @@ Open the "Plugins - Game Integration" page:
 3. Install the matching game integration bridge.
 4. Prefer starting OmniMix before the game so it can refresh port files and instance bindings.
 
-Better Endfield uses registration rather than Mod deployment. Select or auto-detect an
-installation containing `BetterEndfield.exe`, `runtime/BetterEndfield.Host.dll`, and
+Better Endfield and Better Endfield Next use registration rather than Mod deployment. Select or auto-detect an
+installation containing `BetterEndfieldNext.exe` (or `BetterEndfield.exe`), `runtime/`, and
 `modules/`, then use Register or Repair Registration. Live state comes from the Better
 Endfield JSON CLI. Login, main-menu, and in-game replacement scopes remain Better
 Endfield settings. OmniMix never writes port files, Mods, or configuration into that
