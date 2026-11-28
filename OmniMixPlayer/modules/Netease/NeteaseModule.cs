@@ -1558,7 +1558,6 @@ namespace OmniMixPlayer.Module.Netease
             var success = await _qrLoginManager.StartLoginAsync();
             if (success)
             {
-                _qrVersion = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
                 UpdateLoginSongStatus("请使用网易云 APP 扫码");
             }
             else

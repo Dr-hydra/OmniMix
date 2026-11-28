@@ -994,6 +994,12 @@ func NeteaseGetPlaylistDetail(playlistId C.longlong) *C.char {
 		lastError = "PlaylistDetail API returned code: " + strconv.FormatFloat(code, 'f', 0, 64)
 		return nil
 	}
+	businessCode, codeErr := jsonparser.GetInt(response, "code")
+	responseID, idErr := jsonparser.GetInt(response, "playlist", "id")
+	if codeErr != nil || businessCode != 200 || idErr != nil || responseID != int64(playlistId) {
+		lastError = "Invalid playlist detail response"
+		return nil
+	}
 
 	// 解析歌单基本信息
 	var result struct {
@@ -1054,6 +1060,17 @@ func NeteaseGetPlaylistDetail(playlistId C.longlong) *C.char {
 
 		result.Songs = append(result.Songs, song)
 	}, "playlist", "tracks")
+
+	if len(result.Songs) == 0 {
+		if _, err := jsonparser.GetInt(response, "playlist", "trackIds", "[0]", "id"); err == nil {
+			codeType, songs := netease.FetchSongsOfPlaylist(int64(playlistId), false)
+			if codeType != 0 {
+				lastError = "FetchSongsOfPlaylist failed with code: " + strconv.Itoa(int(codeType))
+				return nil
+			}
+			result.Songs = convertStructSongs(songs, false)
+		}
+	}
 
 	jsonBytes, err := json.Marshal(result)
 	if err != nil {

@@ -90,8 +90,11 @@ namespace OmniMixPlayer.Module.Netease
                 // 生成二维码图片
                 GenerateQRCodeBytes(_currentState.QRCodeURL);
 
-                OnStatusChanged?.Invoke("请使用网易云音乐 APP 扫码");
-                OnQRCodeUpdated?.Invoke(_qrCodeBytes);
+                if (_qrCodeBytes == null)
+                {
+                    OnLoginFailed?.Invoke("生成二维码图片失败，请重试");
+                    return false;
+                }
 
                 // 开始轮询
                 _pollingCts = new CancellationTokenSource();
@@ -100,6 +103,8 @@ namespace OmniMixPlayer.Module.Netease
                 // 启动轮询任务
                 _ = PollLoginStatusAsync(_pollingCts.Token);
 
+                OnStatusChanged?.Invoke("请使用网易云音乐 APP 扫码");
+                OnQRCodeUpdated?.Invoke(_qrCodeBytes);
                 return true;
             }
             catch (Exception ex)
@@ -135,6 +140,7 @@ namespace OmniMixPlayer.Module.Netease
                     await Task.Delay(1500, cancellationToken); // 每 1.5 秒检查一次
 
                     var status = await Task.Run(() => _bridge.CheckQRLoginStatus(), cancellationToken);
+                    cancellationToken.ThrowIfCancellationRequested();
                     if (status == null)
                     {
                         failCount++;
@@ -180,7 +186,8 @@ namespace OmniMixPlayer.Module.Netease
             }
             finally
             {
-                _isPolling = false;
+                if (!cancellationToken.IsCancellationRequested)
+                    _isPolling = false;
             }
         }
 

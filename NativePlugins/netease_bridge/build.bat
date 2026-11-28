@@ -31,7 +31,8 @@ set "BUILD_DIR=%PROJECT_ROOT%\build\netease_bridge"
 set "SOURCE_DIR=%BUILD_DIR%\go-musicfox-src"
 set "WORK_DIR=%BUILD_DIR%\go-musicfox-work"
 set "GOMUSICFOX_URL=https://github.com/go-musicfox/go-musicfox.git"
-set "GOMUSICFOX_BRANCH=master"
+rem Includes the v6 playlist endpoint and track ID backfill (netease-music v1.7.0).
+set "GOMUSICFOX_REV=be6d839b642bc90c9750ffb181740a0c1b312d95"
 set "OUTPUT_DIR=%PROJECT_ROOT%\bin\native\x64"
 
 echo ===========================================
@@ -74,28 +75,14 @@ if not exist "%BUILD_DIR%" mkdir "%BUILD_DIR%"
 rem Keep a clean go-musicfox source cache. Build-time generated files are written
 rem only to WORK_DIR so git fetch is not blocked by vendor/go.mod changes.
 echo.
-if exist "%SOURCE_DIR%\.git" (
-    echo Updating go-musicfox source cache...
-    cd /d "%SOURCE_DIR%"
-    git fetch --depth 1 origin %GOMUSICFOX_BRANCH%
-    if errorlevel 1 (
-        echo WARNING: git fetch failed, using cached go-musicfox source...
-    ) else (
-        git checkout -B %GOMUSICFOX_BRANCH% FETCH_HEAD
-        if errorlevel 1 (
-            echo ERROR: Failed to checkout go-musicfox source cache!
-            exit /b 1
-        )
-    )
-) else (
-    echo Cloning go-musicfox source cache...
-    if exist "%SOURCE_DIR%" rmdir /s /q "%SOURCE_DIR%"
-    git clone --depth 1 --branch %GOMUSICFOX_BRANCH% %GOMUSICFOX_URL% "%SOURCE_DIR%"
-    if errorlevel 1 (
-        echo ERROR: Failed to clone go-musicfox!
-        exit /b 1
-    )
+if not exist "%SOURCE_DIR%\.git" (
+    git init "%SOURCE_DIR%" || exit /b 1
 )
+git -C "%SOURCE_DIR%" cat-file -e %GOMUSICFOX_REV% 2>nul
+if errorlevel 1 (
+    git -C "%SOURCE_DIR%" fetch --depth 1 %GOMUSICFOX_URL% %GOMUSICFOX_REV% || exit /b 1
+)
+git -C "%SOURCE_DIR%" checkout -B omnimix-build %GOMUSICFOX_REV% || exit /b 1
 
 rem Prepare a disposable work directory for go get/vendor/patch changes.
 echo.
@@ -121,8 +108,8 @@ cd /d "%WORK_DIR%"
 rem Add netease_bridge dependencies that go-musicfox does not vendor.
 echo.
 echo Adding extra dependencies to vendor...
-go get github.com/telanflow/cookiejar@latest >nul 2>&1
-go mod vendor >nul 2>&1
+go get github.com/telanflow/cookiejar@v0.0.0-20190719062046-114449e86aa5 || exit /b 1
+go mod vendor || exit /b 1
 
 rem Replace the upstream placeholder NMTID cookie rejected by NetEase servers.
 powershell -Command "$f='vendor\github.com\go-musicfox\netease-music\util\common.go'; $c=[IO.File]::ReadAllText($f,[Text.Encoding]::UTF8); $c=$c.Replace('some_random_id_from_strategy','nmtid_'+[guid]::NewGuid().ToString('N').Substring(0,16)); [IO.File]::WriteAllText($f,$c,[Text.Encoding]::UTF8)" >nul 2>&1
